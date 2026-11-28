@@ -429,7 +429,7 @@
       ]
     },
     {
-      title: "Database Operations",
+      title: "Database Incident Guides",
       mode: "database",
       description: "Diagnose replication, connectivity, restore readiness, schema rollouts and connection capacity with operational evidence.",
       links: [
@@ -1186,12 +1186,16 @@
     }
 
     function openPalette() {
+      if (!palette.hidden) {
+        if (input) input.focus();
+        return;
+      }
       lastFocused = document.activeElement;
       palette.hidden = false;
       document.body.classList.add("command-palette-open");
       renderResults(input ? input.value : "");
       window.setTimeout(function () {
-        if (input) {
+        if (input && !palette.hidden) {
           input.focus();
           input.select();
         }
