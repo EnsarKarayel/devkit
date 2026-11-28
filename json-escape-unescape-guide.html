@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; connect-src 'self' https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://www.google-analytics.com https://region1.google-analytics.com; font-src 'self'; form-action 'none'; frame-src https://*.googlesyndication.com https://*.doubleclick.net; img-src 'self' data: https://*.googlesyndication.com https://*.google.com https://www.google-analytics.com; object-src 'none'; script-src 'self' 'nonce-formalint-schema' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>JSON Escape and Unescape Guide | Formalint</title>
-    <meta name="description" content="Understand escaped quotes, backslashes, newlines and Unicode sequences in JSON strings before debugging API payloads.">
+    <title>JSON Escape and Unescape: Online String Converter | Formalint</title>
+    <meta name="description" content="Escape plain text as a quoted JSON string or unescape one JSON string back to text. Convert quotes, newlines and backslashes locally in your browser.">
     <meta name="author" content="Ensar Karayel">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://formalint.com/json-escape-unescape-guide.html">
@@ -24,10 +24,15 @@
   <body>
     <header class="site-header global-topbar"><a class="global-brand" href="index.html" aria-label="Formalint home"><span class="global-logo" aria-hidden="true">{ }</span><strong>Formalint</strong><span class="global-local-badge"><i></i>Local-first (Zero-Server)</span></a><button class="global-command-trigger" type="button" data-open-command-palette><span>Command Palette, Transformers, Encoders...</span><kbd>Ctrl K</kbd></button><nav class="global-top-actions" aria-label="Primary navigation"><span class="global-sandbox-pill"><i></i>Local Sandbox: Ready</span><a href="guides.html">Guides</a><a href="forum.html">Forum</a><a href="tools.html">Docs</a><a href="https://github.com/EnsarKarayel/devkit" rel="noopener noreferrer">GitHub</a><a class="global-settings-link" href="about.html" aria-label="About and settings" title="About and settings">&#9881;</a></nav></header>
     <main class="document-page">
-      <h1>JSON Escape and Unescape Guide</h1>
-      <p class="guide-meta">Read JSON string escaping without breaking valid payloads. Last updated September 1, 2026.</p>
-      <p>Understand escaped quotes, backslashes, newlines and Unicode sequences in JSON strings before debugging API payloads. This Formalint reference is written for working developers, DBAs and support engineers who need a repeatable debugging path instead of a one-line snippet with no context.</p>
-      <p>Use the notes below as a practical review order: understand the input, capture evidence, make one small change and verify the result before moving to the next assumption.</p>
+      <h1>JSON Escape and Unescape</h1>
+      <p>Escape turns plain text into one quoted JSON string. Unescape reverses one layer: paste the entire string, including its outer quotes. For an object or array, use the <a href="index.html">JSON formatter</a> instead.</p>
+      <label for="string-input">Input</label>
+      <textarea id="string-input" rows="4" spellcheck="false"></textarea>
+      <div><button type="button" id="escape-text">Escape text</button> <button type="button" id="unescape-json">Unescape JSON string</button></div>
+      <label for="string-result">Result</label>
+      <textarea id="string-result" rows="4" readonly></textarea>
+      <p id="string-status" role="status"></p>
+      <script defer src="assets/js/json-string-codec.js"></script>
 
       <h2>When to use this page</h2>
       <p>Read JSON string escaping without breaking valid payloads. It is most useful when a small validation or debugging mistake can create noisy tickets, misleading logs or hard-to-review production changes.</p>
