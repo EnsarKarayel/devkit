@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; connect-src 'self' https://*.google.com https://*.googlesyndication.com https://*.doubleclick.net https://www.google-analytics.com https://region1.google-analytics.com; font-src 'self'; form-action 'none'; frame-src https://*.googlesyndication.com https://*.doubleclick.net; img-src 'self' data: https://*.googlesyndication.com https://*.google.com https://www.google-analytics.com; object-src 'none'; script-src 'self' 'nonce-formalint-schema' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>Log Correlation ID Guide | Formalint</title>
+    <title>What Is a Correlation ID? Follow a Request Across Logs | Formalint</title>
     <meta name="description" content="Carry correlation and trace identifiers across APIs, queues and workers so one incident can be followed without logging sensitive payloads.">
     <meta name="author" content="Ensar Karayel">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -25,13 +25,25 @@
     <header class="site-header global-topbar"><a class="global-brand" href="index.html" aria-label="Formalint home"><span class="global-logo" aria-hidden="true">{ }</span><strong>Formalint</strong><span class="global-local-badge"><i></i>Local-first (Zero-Server)</span></a><button class="global-command-trigger" type="button" data-open-command-palette><span>Command Palette, Transformers, Encoders...</span><kbd>Ctrl K</kbd></button><nav class="global-top-actions" aria-label="Primary navigation"><span class="global-sandbox-pill"><i></i>Local Sandbox: Ready</span><a href="guides.html">Guides</a><a href="forum.html">Forum</a><a href="tools.html">Docs</a><a href="https://github.com/EnsarKarayel/devkit" rel="noopener noreferrer">GitHub</a><a class="global-settings-link" href="about.html" aria-label="About and settings" title="About and settings">&#9881;</a></nav></header>
     <main class="document-page">
       <p class="eyebrow">Observability</p>
-      <h1>Log Correlation ID Guide</h1>
+      <h1>What is a correlation ID?</h1>
+      <p>A correlation ID is a shared label for the events that belong to one operation. When checkout returns before a worker finishes, the HTTP status alone cannot tell you whether the job succeeded. Search both services for the same ID, then use the event and attempt fields to reconstruct what happened.</p>
       <p class="guide-meta">Carry correlation and trace identifiers across APIs, queues and workers so one incident can be followed without logging sensitive payloads. Last updated September 30, 2026.</p>
       <p>Carry correlation and trace identifiers across APIs, queues and workers so one incident can be followed without logging sensitive payloads. This reference is written for developers who need practical validation behavior, reviewable rules and safe examples rather than copied snippets with no explanation.</p>
       <h2>Recommended workflow</h2>
       <table class="workflow-table"><thead><tr><th>Step</th><th>Why it matters</th></tr></thead><tbody><tr><td>Choose identifiers</td><td>Use trace IDs for distributed work and a separate business operation ID when needed.</td></tr><tr><td>Validate inbound values</td><td>Bound length and characters before copying caller IDs into logs.</td></tr><tr><td>Propagate every boundary</td><td>Forward context through HTTP clients, messages, scheduled jobs and retries.</td></tr><tr><td>Query consistently</td><td>Keep one field name and format across services.</td></tr></tbody></table>
-      <h2>Starter snippet</h2>
-      <div class="command-block"><button class="copy-code-button" type="button" data-copy-code>Copy</button><pre><code>accept safe request id -&gt; create when absent -&gt; propagate -&gt; log structured field -&gt; return response header</code></pre></div>
+      <h2>Follow a checkout through a worker retry</h2>
+      <p>Run this Node.js example. The JSON round trip models a queue boundary: a worker receives only what the producer actually serialized.</p>
+      <div class="command-block"><button class="copy-code-button" type="button" data-copy-code>Copy</button><pre><code>const { randomUUID } = require("node:crypto");
+const correlation_id = randomUUID();
+console.log(JSON.stringify({ event: "checkout.accepted", correlation_id }));
+const message = JSON.stringify({ job: "receipt", correlation_id });
+for (const attempt of [1, 2]) {
+  const job = JSON.parse(message);
+  const event = attempt === 1 ? "receipt.retry" : "receipt.sent";
+  console.log(JSON.stringify({ event, correlation_id: job.correlation_id, attempt }));
+}</code></pre></div>
+      <p>Expected: three log records share one ID; only the last two have an attempt number. A new checkout gets another ID. If the retry disappears from the search, inspect the queued envelope before changing your log query. Generating a fresh ID in the worker breaks the link.</p>
+      <p>A correlation ID groups records; it is not an idempotency key and cannot prevent duplicate sends. A trace ID groups spans in a distributed trace, while a span ID identifies one unit of work. Keep these fields distinct when a business operation spans multiple traces.</p>
       <h2>Review checks</h2>
       <ul><li>Do not use session tokens as correlation IDs.</li><li>Return a safe identifier to support teams.</li><li>Keep IDs searchable in structured logs.</li><li>Preserve the original ID across retries.</li></ul>
       <h2>Common mistakes</h2>
