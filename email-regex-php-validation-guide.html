@@ -31,8 +31,21 @@
       <h2>Recommended workflow</h2>
       <table class="workflow-table"><thead><tr><th>Step</th><th>Why it matters</th></tr></thead><tbody><tr><td>Prefer built-ins first</td><td>PHP&#39;s email filter is a safer baseline than a copied pattern for most apps.</td></tr><tr><td>Add product rules after syntax</td><td>Blocked domains, disposable checks and uniqueness belong in separate steps.</td></tr><tr><td>Redact logs</td><td>Validation failures can be counted without storing every submitted address.</td></tr><tr><td>Test imports separately</td><td>Bulk CSV input needs memory, encoding and duplicate handling too.</td></tr></tbody></table>
       <h2>Starter snippet</h2>
-      <div class="command-block"><button class="copy-code-button" type="button" data-copy-code>Copy</button><pre><code>$email = trim($_POST[&#39;email&#39;] ?? &#39;&#39;);
-$isValid = filter_var($email, FILTER_VALIDATE_EMAIL) !== false;</code></pre></div>
+      <div class="command-block"><button class="copy-code-button" type="button" data-copy-code>Copy</button><pre><code>function acceptsEmail(mixed $value): bool
+{
+    if (!is_string($value)) {
+        return false;
+    }
+    return filter_var(trim($value, " "), FILTER_VALIDATE_EMAIL) !== false;
+}
+
+$isValid = acceptsEmail($_POST['email'] ?? null);</code></pre></div>
+      <h2>Try the form boundary cases (PHP 8+)</h2>
+      <p>A field named <code>email[]</code> arrives as an array even if the visitor enters just one address. Check its type before trimming. This example tolerates ordinary spaces around pasted addresses but does not silently strip embedded whitespace or trailing control characters.</p>
+      <dl><dt>Missing field, empty string, or an array of addresses</dt><dd>Reject. Ask for one email address; do not pick the first array item.</dd>
+      <dt><code> sam+alerts@example.org </code></dt><dd>Accept after trimming the outer spaces. Preserve the plus tag for delivery.</dd>
+      <dt><code>sam @example.org</code> or <code>sam@@example.org</code></dt><dd>Reject. Do not guess which characters the visitor meant to remove.</dd></dl>
+      <p>A pass means the input met this syntax check. Before enabling account recovery, verify control of the mailbox separately; a syntactically valid address can belong to someone else.</p>
       <h2>Review checks</h2>
       <ul><li>Trim input before validation.</li><li>Keep database uniqueness rules case-aware and documented.</li><li>Return user-safe messages instead of regex internals.</li><li>Do not send verification email until syntax and rate limits pass.</li></ul>
       <h2>Common mistakes</h2>
