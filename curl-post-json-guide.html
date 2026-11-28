@@ -26,7 +26,11 @@
     <main class="document-page">
       <h1>curl POST JSON Request Guide</h1>
       <p class="guide-meta">Build repeatable curl POST requests for JSON APIs without losing headers, body shape or auth context. Last updated September 1, 2026.</p>
-      <p>Build repeatable curl POST requests for JSON APIs without losing headers, body shape or auth context. This Formalint guide is built as practical reference content for developers, DBAs and support engineers who need repeatable steps during real debugging work.</p>
+      <h2>Send a POST request with a JSON file</h2>
+      <p>Save <code>{"name":"sample","active":true}</code> as UTF-8 in <code>item.json</code>. From that directory run the command below against your own local API (replace the port and route as needed). In Windows PowerShell use <code>curl.exe</code> for the native curl program.</p>
+      <pre class="guide-example"><code>curl -i -H "Content-Type: application/json" --data-binary "@item.json" http://127.0.0.1:8080/items</code></pre>
+      <p>The data option selects POST, so no explicit method flag is needed. The file keeps JSON quotes and newlines out of shell parsing. Check the HTTP status on the first response line: a successful curl transfer alone does not mean the server accepted the item.</p>
+      <dl><dt>415 Unsupported Media Type</dt><dd>Check the request Content-Type against the endpoint contract. Accept describes the desired response and does not label the request body.</dd><dt>400 Bad Request</dt><dd>Inspect the response body and check the JSON syntax, field names and types. A different header will not repair malformed JSON.</dd></dl>
       <p>The goal is not to replace your local editor, logs or database tools. The goal is to give you a clean order of operations so you can move from symptom to evidence faster.</p>
       <h2>Practical workflow</h2>
       <table class="workflow-table"><thead><tr><th>Step</th><th>What to verify</th></tr></thead><tbody><tr><td>Capture the request</td><td>Record method, URL, headers, body shape, status code and correlation identifiers.</td></tr><tr><td>Separate layers</td><td>Check client behavior, gateway behavior, upstream service logs and data dependencies independently.</td></tr><tr><td>Verify the fix</td><td>Repeat the same request after the change so the evidence is comparable.</td></tr></tbody></table>
