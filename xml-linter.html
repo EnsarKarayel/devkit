@@ -59,6 +59,9 @@ xmllint --noout --schema contract.xsd payload.xml</code></pre>
           <tr><td>Invalid byte or encoding error</td><td>XML declaration and actual file encoding</td><td>Save consistently as UTF-8 or fix the declaration.</td></tr>
         </tbody>
       </table>
+      <h2>Why does a valid XML document return zero records?</h2>
+      <pre class="guide-example"><code>&lt;feed xmlns="urn:orders:v2"&gt;&lt;order id="42"/&gt;&lt;/feed&gt;</code></pre>
+      <p>This fixture is well formed. An XPath such as <code>//order</code> in an XPath 1.0 client selects zero elements: it looks for an order with no namespace. Bind a prefix such as <code>o</code> to <code>urn:orders:v2</code> in the client and select <code>/o:feed/o:order/@id</code>. The expected value is <code>42</code>. Do not remove the namespace to make a test pass; that changes the document your integration consumes.</p>
       <h2>XML Review Checklist</h2>
       <p>Before sending an XML payload to another system, confirm that there is exactly one root element, every opening tag has a matching closing tag, attributes are quoted, special characters are escaped and repeated child nodes are intentionally repeated. If a partner gives you an XSD, validate against that schema after the well-formed check passes.</p>
       <h2>Frequently Asked XML Lint Questions</h2>

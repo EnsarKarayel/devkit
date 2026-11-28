@@ -98,6 +98,11 @@ name example@example.com</code></pre>
           <tr><td><code>name example@example.com</code></td><td>Reject</td><td>Unquoted whitespace is not accepted.</td></tr>
         </tbody>
       </table>
+      <h2>One form field or one match per line?</h2>
+      <p>Paste the two lines below into the tester with the anchored pattern above. With multiline (<code>m</code>) enabled, the first line matches even though the second line is not an address. With no flags, the entire two-line input fails. Use multiline to inspect an import, not to approve a single signup field.</p>
+      <pre class="guide-example"><code>sam+alerts@example.org
+not an address</code></pre>
+      <p>For repeated yes/no checks with JavaScript <code>test()</code>, also omit the global flag (<code>g</code>): a successful global test advances <code>lastIndex</code>, so testing the same valid string again can return false.</p>
       <h2>When This Pattern Is Enough</h2>
       <p>Use this pattern for early UI validation, quick admin tools, signup forms and support dashboards where the real proof is email delivery. It stops common typos without blocking too many valid addresses.</p>
       <h2>When Regex Is Not Enough</h2>
