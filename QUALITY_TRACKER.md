@@ -75,6 +75,21 @@ in the in-app browser at its available desktop viewport (screenshot 1265 x 712).
 
 ## Prioritized Open Work
 
+### Verified follow-up through 2026-11-30
+
+- Q05: PHP email guides consolidated in `2d1bf7e`. The old URL redirects
+  to the maintained guide and is out of the sitemap. Seven cases ran on
+  PHP 8.4.28; the redirect, PHP and SQL content, and sitemap were verified live.
+- Q03: The deployed JSON string converter (`2a0017a`) round-tripped Unicode,
+  quotes, backslashes and a newline at 1280px and 390px. Broader invalid-input
+  and export checks remain open.
+- Q04: The duplicate database menu label was distinguished in `42c4a96`.
+  Homepage discoverability and mixed pointer/keyboard checks remain open.
+- Q07: November Search Console observations are historical, not current CTR.
+- Baseline at `26c1716`: 301 HTML files; 297 eligible URLs and 297 unique
+  sitemap targets, all present and not marked noindex. Next priority: Q02
+  browser coverage and Q03 invalid-input recovery. No Search Console action.
+
 ### Q05 pairwise PHP review (2026-11-04)
 
 - Read `email-regex-php-guide.html` and `email-regex-php-validation-guide.html`
