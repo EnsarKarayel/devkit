@@ -55,7 +55,9 @@
 
       <h2>Common mistake</h2>
       <p>Many API debugging sessions go sideways because a JSON string containing JSON is mistaken for a normal object. Fix the layer, not just the slash.</p>
-      <p class="guide-callout">Formalint is strongest when the page helps the developer decide what the tool cannot prove. Treat every formatter, regex and command as one layer of evidence, not the whole truth.</p>
+      <h3>Check for double encoding one layer at a time</h3>
+      <pre class="guide-example"><code id="nested-json-example">"{\"enabled\":true}"</code></pre>
+      <p>Paste this exact value into Unescape. The result is the text <code>{"enabled":true}</code>, not a parsed object. If the API expects an object, validate that result with the <a href="index.html">JSON formatter</a> and remove the extra serialization at the producer. If the API expects a string, the outer quotes are correct. Do not strip backslashes by hand: some may represent real quotes or backslashes in the data.</p>
 
       <h2>Frequently asked questions</h2>
       <div class="faq-list"><details><summary>Why do I see many backslashes?</summary><p>The value may be a serialized JSON string inside another JSON object.</p></details><details><summary>Should I unescape before sending?</summary><p>Only if the API contract expects raw nested JSON instead of a string value.</p></details></div>
