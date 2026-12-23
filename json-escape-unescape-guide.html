@@ -50,6 +50,8 @@
   &quot;quote&quot;: &quot;She said \&quot;ok\&quot;&quot;
 }</code></pre></div>
 
+      <h2>When exact line endings matter</h2>
+      <p>The browser's text fields normalize CRLF and standalone CR to LF. For example, decoding <code>"A\r\nB"</code> displays two lines, but escaping that displayed text again produces <code>"A\nB"</code>. For fixtures that must preserve CRLF, decode the original JSON string directly in your runtime and write the result to a file without passing it through a text field.</p>
       <h2>Review checklist</h2>
       <ol><li>Check whether the value is JSON or a JSON string containing JSON.</li><li>Look for newline, tab, quote and backslash escapes.</li><li>Keep sample data free of secrets before using browser tools.</li><li>Validate the final JSON after any manual edit.</li><li>Document where double-encoding entered the workflow.</li></ol>
 
